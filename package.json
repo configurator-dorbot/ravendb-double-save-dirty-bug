@@ -1,0 +1,7 @@
+{
+  "name": "ravendb-double-save-dirty-bug",
+  "private": true,
+  "type": "module",
+  "scripts": { "repro": "bun repro.js" },
+  "dependencies": { "ravendb": "7.2.0" }
+}
