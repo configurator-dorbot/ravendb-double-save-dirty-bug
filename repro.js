@@ -13,23 +13,24 @@ const lastModified = async () => {
 let exitCode = 0;
 try {
   // session 1: create the document
-  const s1 = store.openSession();
-  await s1.store({ name: "example" }, "example-doc");
-  await s1.saveChanges();
+  const session = store.openSession();
+  await session.store({ name: "example" }, "example-doc");
+  await session.saveChanges();
 
   // session 2: load, print last-modified
   const first = await lastModified();
-  console.log("last modified (before):", first);
+  console.log("last modified (before):     ", first);
 
   // session 3: load, saveChanges twice, change nothing
-  const s3 = store.openSession();
-  await s3.load("example-doc");
-  await s3.saveChanges();
-  await s3.saveChanges();
+  const session2 = store.openSession();
+  await session2.load("example-doc");
+  await session2.saveChanges();
+  console.log("last modified (after 1 save):", await lastModified());
+  await session2.saveChanges();
 
   // session 4: load, print last-modified, compare
   const second = await lastModified();
-  console.log("last modified (after): ", second);
+  console.log("last modified (after 2 saves):", second);
 
   if (first === second) {
     console.log("OK: last-modified is identical, nothing was re-saved.");
@@ -38,9 +39,9 @@ try {
     exitCode = 1;
   }
 } finally {
-  const s = store.openSession(); // delete the document
-  s.delete("example-doc");
-  await s.saveChanges();
+  const session3 = store.openSession(); // delete the document
+  session3.delete("example-doc");
+  await session3.saveChanges();
   store.dispose();
 }
 process.exit(exitCode);

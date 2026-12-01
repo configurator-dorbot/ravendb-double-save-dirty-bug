@@ -6,7 +6,7 @@ Minimal repro: calling `saveChanges()` a second time on a session, with no chang
 
 1. Session 1: create `example-doc`.
 2. Session 2: load it, print `@last-modified`.
-3. Session 3: load it, call `saveChanges()` twice. Nothing is modified.
+3. Session 3: load it, call `saveChanges()` twice. Nothing is modified. Print last-modified (fresh read) after the first save.
 4. Session 4: load it, print `@last-modified`, compare with the value from step 2.
 5. Delete the document (also on failure).
 
@@ -32,12 +32,13 @@ The document was not changed, so nothing should be written: `@last-modified` bef
 `@last-modified` moves, exit code 1:
 
 ```
-last modified (before): 2026-12-01T20:21:52.6409926Z
-last modified (after):  2026-12-01T20:21:52.7289291Z
+last modified (before):       2026-12-01T20:26:29.7726249Z
+last modified (after 1 save): 2026-12-01T20:26:29.7726249Z
+last modified (after 2 saves): 2026-12-01T20:26:29.8607040Z
 BUG REPRODUCED: last-modified changed although nothing was modified.
 ```
 
-Reproduced twice in a row. The first `saveChanges()` is a no-op. The second one writes the document again (etag and change vector advance too; a document with revisions enabled did not get a new revision in an earlier, longer test, so the write is visible only in etag, change vector and last-modified).
+Reproduced twice in a row. The first `saveChanges()` is a no-op (last-modified unchanged). The second one writes the document again (etag and change vector advance too; a document with revisions enabled did not get a new revision in an earlier, longer test, so the write is visible only in etag, change vector and last-modified).
 
 ## Versions
 
